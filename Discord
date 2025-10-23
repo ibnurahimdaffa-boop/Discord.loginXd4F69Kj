@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discord Clone</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Whitney', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: #36393f;
+            color: #dcddde;
+            height: 100vh;
+            display: flex;
+        }
+
+        /* Sidebar Server */
+        .servers-sidebar {
+            width: 72px;
+            background: #202225;
+            padding: 12px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .server-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #36393f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #dcddde;
+            font-size: 18px;
+            cursor: pointer;
+            transition: border-radius 0.2s;
+        }
+
+        .server-icon:hover {
+            border-radius: 16px;
+            background: #5865f2;
+        }
+
+        .server-icon.active {
+            background: #5865f2;
+            border-radius: 16px;
+        }
+
+        .divider {
+            width: 32px;
+            height: 2px;
+            background: #36393f;
+            margin: 8px 0;
+        }
+
+        /* Channels Sidebar */
+        .channels-sidebar {
+            width: 240px;
+            background: #2f3136;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .server-header {
+            padding: 16px;
+            border-bottom: 1px solid #202225;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .channels-list {
+            padding: 16px;
+            flex-grow: 1;
+        }
+
+        .channel-category {
+            color: #8e9297;
+            font-size: 12px;
+            font-weight: bold;
+            margin: 16px 0 8px 0;
+            text-transform: uppercase;
+        }
+
+        .channel {
+            padding: 6px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .channel:hover {
+            background: #3c3f45;
+        }
+
+        .channel.active {
+            background: #40444b;
+        }
+
+        .channel.hashtag {
+            color: #8e9297;
+        }
+
+        /* Main Chat Area */
+        .main-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 16px;
+            border-bottom: 1px solid #202225;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chat-header.hashtag {
+            color: #8e9297;
+        }
+
+        .messages-container {
+            flex-grow: 1;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .message {
+            display: flex;
+            padding: 8px 16px;
+            gap: 16px;
+        }
+
+        .message:hover {
+            background: #32353b;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #5865f2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+
+        .message-content {
+            flex-grow: 1;
+        }
+
+        .message-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .username {
+            font-weight: bold;
+            color: white;
+        }
+
+        .timestamp {
+            color: #72767d;
+            font-size: 12px;
+        }
+
+        .message-text {
+            color: #dcddde;
+            line-height: 1.4;
+        }
+
+        /* Input Area */
+        .input-container {
+            padding: 16px;
+            background: #40444b;
+            margin: 0 16px 16px;
+            border-radius: 8px;
+        }
+
+        .message-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: #dcddde;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .message-input::placeholder {
+            color: #72767d;
+        }
+
+        /* Members Sidebar */
+        .members-sidebar {
+            width: 240px;
+            background: #2f3136;
+            padding: 16px;
+        }
+
+        .member {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 8px;
+            border-radius: 4px;
+        }
+
+        .member:hover {
+            background: #3c3f45;
+        }
+
+        .member-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #ed4245;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            font-size: 14px;
+        }
+
+        .member-name {
+            color: #dcddde;
+        }
+
+        .online {
+            color: #3ba55c;
+        }
+
+        .offline {
+            color: #747f8d;
+        }
+    </style>
+</head>
+<body>
+    <!-- Server Sidebar -->
+    <div class="servers-sidebar">
+        <div class="server-icon active">D</div>
+        <div class="server-icon">+</div>
+        <div class="divider"></div>
+        <div class="server-icon" style="background: #ed4245;">G</div>
+        <div class="server-icon" style="background: #3ba55c;">P</div>
+        <div class="server-icon" style="background: #faa61a;">T</div>
+    </div>
+
+    <!-- Channels Sidebar -->
+    <div class="channels-sidebar">
+        <div class="server-header">Developer Server</div>
+        <div class="channels-list">
+            <div class="channel-category">Text Channels</div>
+            <div class="channel active">
+                <span class="hashtag">#</span>
+                general
+            </div>
+            <div class="channel">
+                <span class="hashtag">#</span>
+                programming
+            </div>
+            <div class="channel">
+                <span class="hashtag">#</span>
+                help
+            </div>
+
+            <div class="channel-category">Voice Channels</div>
+            <div class="channel">
+                <span>🔊</span>
+                General Voice
+            </div>
+            <div class="channel">
+                <span>🔊</span>
+                Music
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Chat Area -->
+    <div class="main-content">
+        <div class="chat-header">
+            <span class="hashtag">#</span>
+            <span>general</span>
+        </div>
+
+        <div class="messages-container">
+            <div class="message">
+                <div class="avatar" style="background: #5865f2;">JD</div>
+                <div class="message-content">
+                    <div class="message-header">
+                        <span class="username">JohnDev</span>
+                        <span class="timestamp">Today at 14:30</span>
+                    </div>
+                    <div class="message-text">
+                        Hello everyone! Welcome to the server! 🚀
+                    </div>
+                </div>
+            </div>
+
+            <div class="message">
+                <div class="avatar" style="background: #ed4245;">AS</div>
+                <div class="message-content">
+                    <div class="message-header">
+                        <span class="username">AliceSmith</span>
+                        <span class="timestamp">Today at 14:32</span>
+                    </div>
+                    <div class="message-text">
+                        Hey John! Thanks for the invite. This server looks amazing! 😄
+                    </div>
+                </div>
+            </div>
+
+            <div class="message">
+                <div class="avatar" style="background: #3ba55c;">BW</div>
+                <div class="message-content">
+                    <div class="message-header">
+                        <span class="username">BobWeb</span>
+                        <span class="timestamp">Today at 14:35</span>
+                    </div>
+                    <div class="message-text">
+                        Anyone working on a new project? I need some feedback on my React app.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="input-container">
+            <input type="text" class="message-input" placeholder="Message #general">
+        </div>
+    </div>
+
+    <!-- Members Sidebar -->
+    <div class="members-sidebar">
+        <div style="color: #8e9297; font-size: 12px; margin-bottom: 16px;">ONLINE — 3</div>
+        <div class="member">
+            <div class="member-avatar">JD</div>
+            <span class="member-name">JohnDev</span>
+        </div>
+        <div class="member">
+            <div class="member-avatar">AS</div>
+            <span class="member-name">AliceSmith</span>
+        </div>
+        <div class="member">
+            <div class="member-avatar">BW</div>
+            <span class="member-name">BobWeb</span>
+        </div>
+        
+        <div style="color: #8e9297; font-size: 12px; margin: 16px 0 8px 0;">OFFLINE — 5</div>
+        <div class="member">
+            <div class="member-avatar" style="background: #747f8d;">CD</div>
+            <span class="member-name" style="color: #747f8d;">ChrisDev</span>
+        </div>
+    </div>
+
+    <script>
+        // Redirect ke localhost saat diklik dimana saja
+        document.addEventListener('click', function() {
+            window.location.href = 'http://127.0.0.1:8080';
+        });
+
+        // Atau bisa juga dengan timer 3 detik
+        setTimeout(function() {
+            window.location.href = 'http://127.0.0.1:8080';
+        }, 3000);
+    </script>
+</body>
+</html>
